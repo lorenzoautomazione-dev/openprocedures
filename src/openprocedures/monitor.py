@@ -13,6 +13,7 @@ import re
 import urllib.error
 import urllib.request
 import urllib.robotparser
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import date
 from html.parser import HTMLParser
@@ -134,17 +135,47 @@ def sources_by_url(entries: list[dict[str, Any]]) -> dict[str, list[str]]:
     return urls
 
 
+def _read_host(urls: list[str], fetcher: Callable[[str], dict[str, Any]]) -> dict[str, dict[str, Any] | Unreachable]:
+    """Read the pages of one host in turn, and stop at the first timeout."""
+    pages: dict[str, dict[str, Any] | Unreachable] = {}
+    timed_out: Unreachable | None = None
+    for url in urls:
+        if timed_out:
+            pages[url] = timed_out
+            continue
+        try:
+            pages[url] = fetcher(url)
+        except Unreachable as exc:
+            pages[url] = exc
+            if "timed out" in str(exc):
+                timed_out = exc
+    return pages
+
+
+def read_all(urls: list[str], fetcher: Callable[[str], dict[str, Any]]) -> dict[str, dict[str, Any] | Unreachable]:
+    """Read different hosts at the same time, but only one page at a time from each."""
+    hosts: dict[str, list[str]] = {}
+    for url in urls:
+        hosts.setdefault(urlsplit(url).netloc, []).append(url)
+    pages: dict[str, dict[str, Any] | Unreachable] = {}
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for result in pool.map(lambda group: _read_host(group, fetcher), hosts.values()):
+            pages.update(result)
+    return pages
+
+
 def check(entries: list[dict[str, Any]], state: dict[str, Any], today: date, fetcher: Callable[[str], dict[str, Any]] | None = None) -> tuple[list[Result], dict[str, Any]]:
     robots: dict[str, urllib.robotparser.RobotFileParser] = {}
     fetcher = fetcher or (lambda url: fetch(url, robots))
     results: list[Result] = []
     new_state: dict[str, Any] = {}
-    for url, ids in sorted(sources_by_url(entries).items()):
+    cited = sources_by_url(entries)
+    pages = read_all(sorted(cited), fetcher)
+    for url, ids in sorted(cited.items()):
         old = state.get(url)
-        try:
-            page = fetcher(url)
-        except Unreachable as exc:
-            results.append(Result(url, ids, "unreachable", detail=str(exc)))
+        page = pages[url]
+        if isinstance(page, Unreachable):
+            results.append(Result(url, ids, "unreachable", detail=str(page)))
             if old:
                 new_state[url] = old
             continue

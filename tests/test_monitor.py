@@ -1,6 +1,6 @@
 from datetime import date
 
-from openprocedures.monitor import Unreachable, check, markdown_report, text_lines
+from openprocedures.monitor import Unreachable, check, markdown_report, read_all, text_lines
 
 URL = "https://example.org/a"
 ENTRIES = [{"id": "xx-a", "sources": [{"url": URL}, {"url": "https://example.org/off", "monitor": False}]}]
@@ -53,3 +53,19 @@ def test_page_text_cannot_leave_the_code_block():
     _, state = run({}, ["Old"])
     results, _ = run(state, ["``` @someone [link](https://evil.example)"])
     assert markdown_report(results).count("```") == 2
+
+
+def test_timeout_skips_the_rest_of_that_host_only():
+    calls = []
+
+    def fetcher(url):
+        calls.append(url)
+        if "slow" in url:
+            raise Unreachable("timed out")
+        return {"digest": "x"}
+
+    slow, fast = ["https://slow.example/1", "https://slow.example/2"], "https://fast.example/1"
+    pages = read_all([*slow, fast], fetcher)
+    assert all(isinstance(pages[url], Unreachable) for url in slow)
+    assert pages[fast] == {"digest": "x"}
+    assert sorted(calls) == [fast, slow[0]]

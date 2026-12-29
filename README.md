@@ -70,6 +70,10 @@ version 0.1 and may still change.
 The job stores only hashes, never the text of the pages. It respects `robots.txt`,
 and reports pages it cannot read. Nothing is published automatically.
 
+In the first run it could read 13 of the 18 cited pages. The Italian Revenue Agency
+refuses automated visits, and Urssaf and the German federal law site did not answer.
+Those five pages have to be checked by hand for now.
+
 ## Next
 
 - Have a person check the first five entries
