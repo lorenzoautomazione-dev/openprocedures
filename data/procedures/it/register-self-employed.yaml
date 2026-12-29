@@ -1,0 +1,72 @@
+schema_version: "0.1"
+id: it-register-self-employed
+procedure: register-self-employed
+country: {code: IT, name: Italy}
+title:
+  en: Open a VAT number as a freelance professional
+  local: Aprire una partita IVA come libero professionista
+  local_language: it
+summary: >-
+  Freelance professionals and artists declare the start of their activity to the
+  Italian Revenue Agency, which assigns a VAT number (partita IVA). Those without
+  a dedicated professional pension fund also register with INPS.
+scope:
+  covers:
+    - Individuals starting an artistic or professional activity that does not require registration in the Business Register or the REA.
+  does_not_cover:
+    - Traders, craftspeople and others who must register in the Business Register or file the Comunicazione Unica.
+    - Non-residents who appoint a tax representative.
+authorities:
+  - {id: ade, name: Agenzia delle Entrate, role: Tax and VAT number, url: "https://www.agenziaentrate.gov.it/"}
+  - {id: inps, name: INPS, role: Social security, url: "https://www.inps.it/"}
+eligibility:
+  - text: The online service is only for the account holder in person, for a base in Italy, and only if every activity code (ATECO) is on the list the agency accepts. Otherwise use form AA9/12.
+    sources: [ade-open]
+documents:
+  - name: Copy of a valid identity document
+    official_term: Copia di un documento d'identità
+    required: conditional
+    condition: When sending form AA9/12 by registered post, or by certified email (PEC) with a handwritten signature.
+    sources: [ade-open]
+steps:
+  - id: declare-activity
+    title: Declare the start of activity
+    description: >-
+      Use the guided online service in the agency's reserved area, or submit form
+      AA9/12 by certified email (PEC), at an office by appointment, or by registered
+      post. The online service returns a receipt with the VAT number, or the reason
+      for rejection.
+    authority: ade
+    channels: [online, email, in_person, post]
+    form: {code: AA9/12, name: "Dichiarazione di inizio attività", url: "https://www.agenziaentrate.gov.it/portale/schede/istanze/aa9_11-apertura-variazione-chiusura-pf/modello-e-istr-pi-pf"}
+    sources: [ade-open]
+  - id: register-inps
+    title: Register with the INPS Gestione Separata
+    description: Apply online through the INPS service for registering freelance professionals.
+    authority: inps
+    channels: [online]
+    condition: If you have no dedicated professional pension fund, or are not required to pay contributions to it because you are covered by another compulsory scheme.
+    depends_on: [declare-activity]
+    sources: [inps-register]
+fees:
+  - label: VAT number registration
+    status: not_stated
+    note: The page consulted does not mention a fee.
+    sources: [ade-open]
+deadlines:
+  - label: Declaration of start of activity
+    rule: Within 30 days of the date the activity starts.
+    sources: [ade-open]
+good_to_know:
+  - text: In 2026 the total Gestione Separata rate is 26.07% for professionals with a VAT number who are not pensioners and not insured elsewhere, and 24% for those who are.
+    sources: [inps-rates]
+  - text: For 2026 INPS sets the minimum income (minimale) at EUR 18,808 and the maximum (massimale) at EUR 122,295.
+    sources: [inps-rates]
+open_questions:
+  - Is VAT number registration free on every channel? The page consulted does not say.
+  - What is the deadline for registering with the Gestione Separata? The INPS page consulted does not state one.
+sources:
+  - {id: ade-open, title: Come aprire una Partita Iva, publisher: Agenzia delle Entrate, url: "https://www.agenziaentrate.gov.it/portale/schede/istanze/aa9_11-apertura-variazione-chiusura-pf/quando-utilizzare", language: it, accessed: "2026-12-29"}
+  - {id: inps-register, title: Iscrizione liberi professionisti, publisher: INPS, url: "https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.iscrizione-liberi-professionisti-50169.iscrizione-liberi-professionisti.html", language: it, accessed: "2026-12-29", page_updated: "2026-05-26"}
+  - {id: inps-rates, title: "Circolare n. 8 del 3 febbraio 2026", publisher: INPS, url: "https://www.inps.it/content/dam/inps-site/it/scorporati/circolari-e-messaggi/2026/02/Circolare_15153/Allegati/16573_Circolare-numero-8-del-03-02-2026.pdf", language: it, accessed: "2026-12-29", page_updated: "2026-02-03"}
+verification: {status: draft, checks: []}

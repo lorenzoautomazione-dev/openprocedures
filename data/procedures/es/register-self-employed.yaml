@@ -1,0 +1,85 @@
+schema_version: "0.1"
+id: es-register-self-employed
+procedure: register-self-employed
+country: {code: ES, name: Spain}
+title:
+  en: Register as self-employed
+  local: Darse de alta como trabajador autónomo
+  local_language: es
+summary: >-
+  Self-employed workers register twice, with the tax administration and with
+  Social Security. The two registrations must match, and both must be done no
+  later than the day the activity starts.
+scope:
+  covers:
+    - Individuals who will regularly carry out an economic activity on their own account.
+  does_not_cover:
+    - Setting up a company.
+    - Procedures specific to the regional tax administrations (Haciendas Forales).
+authorities:
+  - {id: aeat, name: Agencia Tributaria, role: Tax registration, url: "https://sede.agenciatributaria.gob.es/"}
+  - {id: tgss, name: Tesorería General de la Seguridad Social, role: Social security registration, url: "https://portal.seg-social.gob.es/"}
+eligibility:
+  - text: Registration with Social Security is compulsory for self-employed work. Citizens of non-EU countries need a NIE, a Social Security number and a residence and work permit.
+    sources: [ss-guide]
+documents:
+  - {name: Identity document, official_term: DNI o NIE, required: always, sources: [ss-guide]}
+  - {name: Social Security number, official_term: NUSS o NAF, required: always, sources: [ss-guide]}
+  - {name: Activity codes, official_term: Códigos IAE y CNAE, required: always, sources: [ss-guide]}
+  - {name: Bank account number for direct debit, official_term: IBAN, required: always, sources: [ss-guide]}
+  - {name: Estimate of monthly net income, official_term: Estimación de rendimientos netos mensuales, required: always, sources: [ss-guide]}
+  - name: Residence and work permit
+    official_term: Permiso de trabajo y residencia
+    required: conditional
+    condition: If your country of origin is not in the European Union.
+    sources: [ss-guide]
+steps:
+  - id: tax-registration
+    title: File the census declaration with the tax administration
+    description: Submit form 036 electronically or in person. Some groups, such as partners in cooperatives and collaborating family members, are exempt.
+    authority: aeat
+    channels: [online, in_person]
+    form: {code: "036", name: "Declaración censal", url: "https://sede.agenciatributaria.gob.es/Sede/procedimientoini/G322.shtml"}
+    sources: [aeat-036, ss-guide]
+  - id: social-security
+    title: Register with Social Security
+    description: Apply through Alta en trabajo autónomo on the Importass portal. Use the same start date as the tax registration.
+    authority: tgss
+    channels: [online]
+    form: {name: Alta en trabajo autónomo, url: "https://portal.seg-social.gob.es/wps/portal/importass/importass/Categorias/Altas,+bajas+y+modificaciones/Altas+y+afiliacion+de+trabajadores/Alta_trabajo_autonomo"}
+    sources: [ss-guide, ss-service]
+fees:
+  - label: Registration
+    status: not_stated
+    note: The pages consulted do not mention a registration fee. Monthly contributions are separate.
+    sources: [ss-guide]
+  - label: Monthly contribution on the reduced rate (tarifa plana)
+    status: fixed
+    amount: 88.64
+    currency: EUR
+    period: month
+    note: EUR 80 plus the intergenerational equity contribution, for the first 12 months. Only for people not registered as self-employed in the previous 2 years, or 3 years if they already had the reduced rate.
+    sources: [ss-guide]
+deadlines:
+  - label: Tax registration
+    rule: Before the activity starts.
+    sources: [aeat-036]
+  - label: Social Security registration
+    rule: On the day the activity starts, or up to 60 days before.
+    sources: [ss-guide]
+good_to_know:
+  - text: Registering late means losing the right to contribution discounts and possibly paying a surcharge.
+    sources: [ss-guide]
+  - text: The reduced rate can be extended for another 12 months if expected net income is below the minimum wage.
+    sources: [ss-guide]
+  - text: Form 037 was abolished and has been replaced by form 036 since 3 February 2025.
+    sources: [aeat-036]
+open_questions:
+  - The Social Security guide still mentions form 037, which the tax administration says was abolished. This entry follows the tax administration.
+  - The guide says the tax registration can be done on the start day, while the tax administration says before the activity starts. Which is correct?
+  - What will the reduced monthly contribution be from 1 January 2027? Press reports say the EUR 80 rate continues, but the official text has not been read yet and the added contribution may change.
+sources:
+  - {id: ss-guide, title: Guía práctica de trabajo autónomo, publisher: Seguridad Social, url: "https://portal.seg-social.gob.es/wps/portal/importass/importass/Colectivos/Trabajo+Autonomo/guia", language: es, accessed: "2026-12-29"}
+  - {id: ss-service, title: Alta en trabajo autónomo, publisher: Seguridad Social, url: "https://portal.seg-social.gob.es/wps/portal/importass/importass/Categorias/Altas,+bajas+y+modificaciones/Altas+y+afiliacion+de+trabajadores/Alta_trabajo_autonomo", language: es, accessed: "2026-10-26"}
+  - {id: aeat-036, title: Modelo 036. Declaración censal, publisher: Agencia Tributaria, url: "https://sede.agenciatributaria.gob.es/Sede/ayuda/calendario-contribuyente/calendario-contribuyente-2026/informacion-sobre-presentacion-modelos-no-periodicos/modelo-036.html", language: es, accessed: "2026-12-28"}
+verification: {status: draft, checks: []}

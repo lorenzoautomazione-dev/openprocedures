@@ -1,0 +1,18 @@
+name: Suggest a country or procedure
+description: Ask for a new entry or offer to write one
+title: "New entry: "
+body:
+  - type: input
+    id: what
+    attributes: {label: "Which procedure, in which country?"}
+    validations: {required: true}
+  - type: textarea
+    id: sources
+    attributes: {label: Links to official pages}
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Can you help?
+      options:
+        - label: I can write the entry
+        - label: I can check it against the official sources

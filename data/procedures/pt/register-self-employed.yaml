@@ -1,0 +1,60 @@
+schema_version: "0.1"
+id: pt-register-self-employed
+procedure: register-self-employed
+country: {code: PT, name: Portugal}
+title:
+  en: Open activity as a self-employed worker
+  local: Abrir atividade como trabalhador independente
+  local_language: pt
+summary: >-
+  Self-employed workers submit a declaration of start of activity to the tax
+  authority before they begin. Social security contributions are not compulsory
+  in the first 12 months.
+scope:
+  covers:
+    - Individuals working for themselves, full time or alongside a job.
+  does_not_cover:
+    - Setting up a company.
+    - One-off work (ato isolado).
+authorities:
+  - {id: at, name: Autoridade Tributária e Aduaneira, role: Tax registration, url: "https://www.portaldasfinancas.gov.pt/"}
+  - {id: ss, name: Segurança Social, role: Social security, url: "https://www.seg-social.pt/"}
+eligibility:
+  - text: Any self-employed worker or freelancer, whether this is the only activity or is combined with employment.
+    sources: [gov-open]
+documents:
+  - {name: Tax number and access credentials for the tax portal, official_term: "NIF e senha, Cartão de Cidadão ou Chave Móvel Digital", required: conditional, condition: When filing online., sources: [at-leaflet]}
+  - {name: Activity code, official_term: "Código da tabela do art. 151.º do CIRS ou CAE", required: always, sources: [at-leaflet]}
+  - {name: Estimated turnover until the end of the year, official_term: Volume de negócios estimado, required: always, sources: [at-leaflet]}
+  - {name: Bank account in your name, official_term: IBAN e BIC/SWIFT, required: always, sources: [at-leaflet]}
+steps:
+  - id: start-declaration
+    title: Submit the declaration of start of activity
+    description: File it on the tax portal or in person. If you must keep organised accounts, a certified accountant has to submit it.
+    authority: at
+    channels: [online, in_person]
+    form: {name: Declaração de início de atividade, url: "https://www.gov.pt/servicos/abrir-atividade-nas-financas"}
+    sources: [gov-open, at-leaflet]
+fees:
+  - label: Declaration of start of activity
+    status: not_stated
+    note: The cost section of the official page could not be read.
+    sources: [gov-open]
+deadlines:
+  - label: Declaration of start of activity
+    rule: Before the activity starts, and no later than the start date you declare.
+    sources: [gov-open]
+good_to_know:
+  - text: Social security contributions are not compulsory in the first 12 months. You can choose to pay them earlier to build up entitlement to benefits.
+    sources: [gov-duties]
+  - text: In 2026 you can be exempt from charging VAT if your yearly turnover is below EUR 15,000 and you meet the other conditions of article 53 of the VAT code.
+    sources: [gov-duties, at-leaflet]
+open_questions:
+  - Is the declaration free? The cost section of the official page did not open when it was consulted.
+  - What is the social security contribution rate? gov.pt gives 29.6% of 70% of average quarterly income. Check it against a Segurança Social source before adding it.
+  - Does the tax authority pass the registration on to Segurança Social, or does the worker have to do something?
+sources:
+  - {id: gov-open, title: Abrir atividade nas finanças, publisher: gov.pt, url: "https://www.gov.pt/servicos/abrir-atividade-nas-financas", language: pt, accessed: "2026-12-29", page_updated: "2026-12-18"}
+  - {id: at-leaflet, title: Início de atividade, publisher: Autoridade Tributária e Aduaneira, url: "https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/Folhetos_informativos/Documents/Inicio_atividade.pdf", language: pt, accessed: "2026-12-28", page_updated: "2026-03"}
+  - {id: gov-duties, title: Obrigações fiscais e pagamentos, publisher: gov.pt, url: "https://www.gov.pt/guias/trabalhar-por-conta-propria-guia-para-trabalhadores-independentes/obrigacoes-fiscais-e-pagamentos-impostos-e-contribuicoes", language: pt, accessed: "2026-12-29"}
+verification: {status: draft, checks: []}

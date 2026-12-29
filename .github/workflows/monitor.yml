@@ -1,0 +1,45 @@
+name: Official pages
+on:
+  schedule:
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/monitor.yml
+      - src/openprocedures/monitor.py
+permissions:
+  contents: read
+concurrency:
+  group: monitor
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install .
+      - run: openprocedures monitor --report "$RUNNER_TEMP/report.md"
+      - name: Open an issue if a page changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f "$RUNNER_TEMP/report.md" ]; then
+            head -c 60000 "$RUNNER_TEMP/report.md" > "$RUNNER_TEMP/issue.md"
+            gh issue create --title "Official pages changed, $(date -u +%F)" --body-file "$RUNNER_TEMP/issue.md"
+          fi
+      - name: Save the new state
+        run: |
+          git add monitor/state.json
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Update the state of the official pages"
+            git pull --rebase
+            git push
+          fi

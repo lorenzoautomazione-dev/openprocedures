@@ -1,0 +1,87 @@
+schema_version: "0.1"
+id: de-register-self-employed
+procedure: register-self-employed
+country: {code: DE, name: Germany}
+title:
+  en: Register a trade or freelance activity
+  local: Gewerbe oder freiberufliche Tätigkeit anmelden
+  local_language: de
+summary: >-
+  People running a trade (Gewerbe) register with the local trade office and then
+  with the tax office. Freelancers in the liberal professions (Freiberufler) only
+  need the tax registration.
+scope:
+  covers:
+    - Individuals starting a trade or a liberal profession as a sole proprietor.
+  does_not_cover:
+    - Setting up a company.
+    - Permits for specific trades, which the chamber of commerce or crafts can explain.
+authorities:
+  - {id: gewerbeamt, name: Gewerbeamt (local trade office), role: Trade registration, url: "https://verwaltung.bund.de/leistungsverzeichnis/de/leistung/99050012104000"}
+  - {id: finanzamt, name: Finanzamt (local tax office), role: Tax registration through ELSTER, url: "https://www.elster.de/"}
+eligibility:
+  - text: Any planned, lasting, profit-oriented independent activity is a trade and must be registered, even as a side job.
+    sources: [bund-duties]
+documents:
+  - {name: Valid identity card or passport, official_term: Personalausweis oder Reisepass, required: conditional, condition: For the trade registration., sources: [bund-duties]}
+  - {name: Residence permit allowing self-employment, official_term: Aufenthaltsgenehmigung, required: conditional, condition: For the trade registration if you are not a German citizen., sources: [bund-duties]}
+  - {name: Activity permit, official_term: Erlaubnis oder Genehmigung, required: conditional, condition: "If the activity needs one, for example catering.", sources: [bund-duties]}
+  - {name: Craft card, official_term: Handwerkskarte, required: conditional, condition: If you are starting a craft business., sources: [bund-duties]}
+steps:
+  - id: trade-registration
+    title: Register the trade
+    description: Register with the trade office responsible for your location. It informs the other bodies, such as the chamber and the accident insurer.
+    authority: gewerbeamt
+    channels: [not_stated]
+    form: {name: Gewerbeanmeldung}
+    condition: Only for a trade (Gewerbe), not for the liberal professions.
+    sources: [bund-duties, gewo-14]
+  - id: elster-account
+    title: Create an ELSTER account
+    description: You need a registered ELSTER account to submit the tax questionnaire.
+    authority: finanzamt
+    channels: [online]
+    sources: [elster]
+  - id: tax-questionnaire
+    title: Submit the tax registration questionnaire
+    description: Fill in the questionnaire online, including expected turnover and profit. The tax office then sends your tax number. It does not contact you first, so submit it on your own initiative.
+    authority: finanzamt
+    channels: [online]
+    form: {name: Fragebogen zur steuerlichen Erfassung, url: "https://www.elster.de/elsterweb/infoseite/unternehmensgruendung"}
+    depends_on: [elster-account]
+    sources: [elster, bund-duties, ao-138]
+fees:
+  - label: Trade registration
+    status: range
+    min: 10
+    max: 40
+    currency: EUR
+    period: once
+    sources: [bund-duties]
+  - label: Tax registration
+    status: not_stated
+    note: The pages consulted do not mention a fee.
+    sources: [elster]
+deadlines:
+  - label: Trade registration
+    rule: At the same time as the activity starts.
+    sources: [gewo-14]
+  - label: Tax questionnaire
+    rule: Within one month of starting the activity.
+    sources: [ao-138, bund-duties, elster]
+good_to_know:
+  - text: The trade office must confirm receipt of the registration within three days.
+    sources: [gewo-15]
+  - text: The small business VAT scheme (Kleinunternehmerregelung) is available if turnover in the founding year is not above EUR 25,000.
+    sources: [bmwk-tax]
+open_questions:
+  - Which channels does each municipality offer for the trade registration? This varies locally.
+  - The federal portal gives the fee range but does not explain what the amount depends on.
+sources:
+  - {id: bund-duties, title: Unternehmensstart und Gewerbezulassung, publisher: Bundesportal, url: "https://verwaltung.bund.de/leistungsverzeichnis/de/rechte-und-pflichten/102837982", language: de, accessed: "2026-12-29"}
+  - {id: elster, title: "Unternehmen gegründet oder selbständig gemacht?", publisher: ELSTER, url: "https://www.elster.de/elsterweb/infoseite/unternehmensgruendung", language: de, accessed: "2026-12-29"}
+  - {id: gewo-14, title: "§ 14 Gewerbeordnung", publisher: Bundesministerium der Justiz, url: "https://www.gesetze-im-internet.de/gewo/__14.html", language: de, accessed: "2026-12-28"}
+  - {id: gewo-15, title: "§ 15 Gewerbeordnung", publisher: Bundesministerium der Justiz, url: "https://www.gesetze-im-internet.de/gewo/__15.html", language: de, accessed: "2026-12-27"}
+  - {id: ao-138, title: "§ 138 Abgabenordnung", publisher: Bundesministerium der Justiz, url: "https://www.gesetze-im-internet.de/ao_1977/__138.html", language: de, accessed: "2026-12-28"}
+  - {id: bmwk-tax, title: "Gründen - kurz und knapp: Steuern", publisher: Existenzgründungsportal, url: "https://www.existenzgruendungsportal.de/gruenden-kurz-und-knapp/steuern", language: de, accessed: "2026-12-28"}
+verification: {status: draft, checks: []}

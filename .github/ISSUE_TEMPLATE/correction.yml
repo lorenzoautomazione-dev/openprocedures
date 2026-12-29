@@ -1,0 +1,15 @@
+name: Something is wrong or out of date
+description: Report a mistake in an entry
+title: "Correction: "
+body:
+  - type: input
+    id: entry
+    attributes: {label: "Which entry?", placeholder: "Italy, register as self-employed"}
+    validations: {required: true}
+  - type: textarea
+    id: problem
+    attributes: {label: "What is wrong, and what should it say?", description: Please do not include personal data.}
+    validations: {required: true}
+  - type: input
+    id: source
+    attributes: {label: Link to the official source}

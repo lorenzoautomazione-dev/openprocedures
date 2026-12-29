@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}OpenProcedures{% endblock %}</title>
+<meta name="description" content="{% block description %}Government procedures, step by step, with official sources.{% endblock %}">
+<link rel="stylesheet" href="{{ base }}style.css">
+</head>
+<body>
+<header class="bar"><a class="brand" href="{{ base }}index.html">OpenProcedures</a>
+<nav><a href="{{ base }}api/v0/index.json">API</a> <a href="{{ repository }}">GitHub</a></nav></header>
+<main>{% block main %}{% endblock %}</main>
+<footer><p>This is general information, not legal or tax advice. Always check the official source before you act.</p>
+<p>Data: CC BY 4.0. Code: MIT.</p></footer>
+</body>
+</html>

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Government procedures, step by step</h1>
+<p class="lead">What to do, what to bring, what it costs and by when. Every fact links to an official source.</p>
+<label for="q">Filter by country or procedure</label>
+<input id="q" type="search" autocomplete="off">
+<p id="none" role="status" hidden>No entry matches. <a href="{{ repository }}/issues/new/choose">Suggest one on GitHub</a>.</p>
+<ul class="cards" id="list">
+{% for e in entries %}
+<li data-text="{{ (e.country.name ~ ' ' ~ e.country.code ~ ' ' ~ e.title.en ~ ' ' ~ e.title.local)|lower }}">
+<p class="country">{{ e.country.name }}</p>
+<h2><a href="procedures/{{ e.id }}/index.html">{{ e.title.en }}</a></h2>
+<p lang="{{ e.title.local_language }}" class="local">{{ e.title.local }}</p>
+<p class="status {{ e.verification.status }}">{{ statuses[e.verification.status] }}</p>
+</li>
+{% endfor %}
+</ul>
+<h2>Compare countries</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Comparison table"><table>
+<thead><tr><th scope="col">Country</th><th scope="col">Fees</th><th scope="col">Deadlines</th></tr></thead>
+<tbody>
+{% for e in entries %}
+<tr><th scope="row"><a href="procedures/{{ e.id }}/index.html">{{ e.country.name }}</a></th>
+<td>{% for f in e.fees %}<p>{{ f.label }}: <strong>{{ f|fee }}</strong></p>{% endfor %}</td>
+<td>{% for d in e.deadlines %}<p>{{ d.label }}: {{ d.rule }}</p>{% endfor %}</td></tr>
+{% endfor %}
+</tbody></table></div>
+<script>
+const q = document.getElementById("q"), items = [...document.querySelectorAll("#list li")];
+const plain = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+q.addEventListener("input", () => {
+  const words = plain(q.value).split(/\s+/).filter(Boolean);
+  let shown = 0;
+  for (const li of items) {
+    li.hidden = !words.every(w => plain(li.dataset.text).includes(w));
+    if (!li.hidden) shown++;
+  }
+  document.getElementById("none").hidden = shown > 0;
+});
+</script>
+{% endblock %}

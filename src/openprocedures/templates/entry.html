@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ entry.title.en }}, {{ entry.country.name }} | OpenProcedures{% endblock %}
+{% block description %}{{ entry.summary }}{% endblock %}
+{% macro cite(ids) %}<span class="cite">{% for id in ids %}<a href="#source-{{ id }}" aria-label="Source {{ numbers[id] }}">[{{ numbers[id] }}]</a>{% endfor %}</span>{% endmacro %}
+{% block main %}
+<p class="country">{{ entry.country.name }}</p>
+<h1>{{ entry.title.en }}</h1>
+<p lang="{{ entry.title.local_language }}" class="local">{{ entry.title.local }}</p>
+<p class="lead">{{ entry.summary }}</p>
+<p class="status {{ entry.verification.status }}">{{ statuses[entry.verification.status] }}</p>
+<p class="small">Oldest source read on {{ last_read(entry) }}.{% if entry.verification.checks %} Last checked by {{ entry.verification.checks[-1].by }} on {{ entry.verification.checks[-1].date }}.{% endif %}</p>
+
+<h2>Is this for you?</h2>
+<ul>{% for t in entry.scope.covers %}<li>{{ t }}</li>{% endfor %}{% for f in entry.eligibility %}<li>{{ f.text }} {{ cite(f.sources) }}</li>{% endfor %}</ul>
+{% if entry.scope.does_not_cover %}<p>This page does not cover:</p>
+<ul>{% for t in entry.scope.does_not_cover %}<li>{{ t }}</li>{% endfor %}</ul>{% endif %}
+
+<h2>Steps</h2>
+<ol class="steps">
+{% for s in entry.steps %}
+<li id="step-{{ s.id }}"><h3>{{ s.title }}</h3>
+{% if s.condition is defined %}<p class="condition">{{ s.condition }}</p>{% endif %}
+<p>{{ s.description }} {{ cite(s.sources) }}</p>
+<p class="small">{{ authorities[s.authority].name }}. {% for c in s.channels %}{{ channels[c] }}{{ ", " if not loop.last }}{% endfor %}.
+{% if s.form is defined %}Form: {% if s.form.url is defined %}<a href="{{ s.form.url }}">{% endif %}{% if s.form.code is defined %}{{ s.form.code }}, {% endif %}{{ s.form.name }}{% if s.form.url is defined %}</a>{% endif %}.{% endif %}
+{% if s.depends_on is defined %}First complete: {% for d in s.depends_on %}{{ steps[d].title }}{{ ", " if not loop.last }}{% endfor %}.{% endif %}</p></li>
+{% endfor %}
+</ol>
+
+{% if entry.documents %}<h2>What you need</h2>
+<ul>{% for d in entry.documents %}<li>{{ d.name }}{% if d.official_term is defined %} (<span lang="{{ entry.title.local_language }}">{{ d.official_term }}</span>){% endif %}{% if d.condition is defined %}. {{ d.condition }}{% endif %} {{ cite(d.sources) }}</li>{% endfor %}</ul>{% endif %}
+
+<h2>Deadlines</h2>
+<dl>{% for d in entry.deadlines %}<dt>{{ d.label }}</dt><dd>{{ d.rule }} {{ cite(d.sources) }}</dd>{% endfor %}</dl>
+
+<h2>Fees</h2>
+<dl>{% for f in entry.fees %}<dt>{{ f.label }}</dt><dd><strong>{{ f|fee }}</strong> {{ cite(f.sources) }}{% if f.note is defined %}<br>{{ f.note }}{% endif %}</dd>{% endfor %}</dl>
+
+{% if entry.good_to_know is defined and entry.good_to_know %}<h2>Good to know</h2>
+<ul>{% for f in entry.good_to_know %}<li>{{ f.text }} {{ cite(f.sources) }}</li>{% endfor %}</ul>{% endif %}
+
+{% if entry.open_questions %}<section class="open"><h2>Still to confirm</h2>
+<ul>{% for t in entry.open_questions %}<li>{{ t }}</li>{% endfor %}</ul></section>{% endif %}
+
+<h2>Official sources</h2>
+<ol class="sources">{% for s in entry.sources %}<li id="source-{{ s.id }}"><a href="{{ s.url }}" lang="{{ s.language }}">{{ s.title }}</a>, {{ s.publisher }}. Read on {{ s.accessed }}{% if s.page_updated is defined %}, page dated {{ s.page_updated }}{% endif %}.</li>{% endfor %}</ol>
+<p><a href="{{ repository }}/edit/main/data/procedures/{{ entry.country.code|lower }}/{{ entry.procedure }}.yaml">Correct this page</a> or <a href="{{ base }}api/v0/procedures/{{ entry.id }}.json">get it as JSON</a>.</p>
+{% endblock %}

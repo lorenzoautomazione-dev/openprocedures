@@ -1,0 +1,87 @@
+schema_version: "0.1"
+id: fr-register-self-employed
+procedure: register-self-employed
+country: {code: FR, name: France}
+title:
+  en: Register a micro-enterprise
+  local: Immatriculer une micro-entreprise (auto-entrepreneur)
+  local_language: fr
+summary: >-
+  Micro-entrepreneurs register online through the single business formalities
+  portal. The portal passes the file to the authorities, which send back the
+  business identification numbers.
+scope:
+  covers:
+    - Individuals starting a commercial, craft or liberal activity as a micro-entrepreneur.
+  does_not_cover:
+    - Setting up a company.
+    - Buying, leasing or inheriting an existing business, which needs extra documents.
+authorities:
+  - {id: guichet, name: Guichet des formalités des entreprises, role: Registration portal, url: "https://formalites.entreprises.gouv.fr/"}
+  - {id: urssaf, name: Urssaf, role: Social contributions, url: "https://www.autoentrepreneur.urssaf.fr/"}
+eligibility:
+  - text: For 2026 income, the micro tax regime applies up to a turnover of EUR 203,100 for sales of goods and EUR 83,600 for services and liberal activities.
+    sources: [sp-thresholds]
+documents:
+  - {name: Copy of an identity document, official_term: "Copie de la pièce d'identité", required: always, sources: [sp-register]}
+  - {name: Proof of business address, official_term: Justificatif de domiciliation, required: always, sources: [sp-register]}
+  - {name: Signed statement of no criminal conviction and of parentage, official_term: "Déclaration sur l'honneur de non-condamnation et attestation de filiation", required: always, sources: [sp-register]}
+  - name: Licence, diploma or qualification
+    required: conditional
+    condition: If the activity is regulated.
+    sources: [sp-register]
+  - name: Signed certificate that your spouse was informed about business debts
+    required: conditional
+    condition: If you are married under a community property regime.
+    sources: [sp-register]
+steps:
+  - id: register
+    title: Register on the business formalities portal
+    description: Fill in the declaration online and attach the documents. Commercial activities are entered in the RNE and the RCS, craft and liberal activities in the RNE only.
+    authority: guichet
+    channels: [online]
+    form: {name: "Demande d'immatriculation", url: "https://formalites.entreprises.gouv.fr/"}
+    sources: [sp-register, urssaf-create]
+  - id: complete-file
+    title: Send any missing items
+    description: If the file is incomplete, the portal lists what is missing.
+    authority: guichet
+    channels: [online]
+    condition: Only if the portal reports missing items.
+    depends_on: [register]
+    sources: [sp-register]
+  - id: urssaf-account
+    title: Create your Urssaf online account
+    description: Once you receive your affiliation notice, create an account to declare turnover and pay contributions.
+    authority: urssaf
+    channels: [online]
+    depends_on: [register]
+    sources: [urssaf-create]
+fees:
+  - label: Registration of a commercial, craft or liberal activity
+    status: free
+    sources: [sp-register]
+  - label: Registration of commercial agents (RSAC)
+    status: fixed
+    amount: 23.21
+    currency: EUR
+    period: once
+    sources: [sp-register]
+deadlines:
+  - label: Registration
+    rule: No earlier than 1 month before the activity starts and no later than 15 days after.
+    sources: [sp-register]
+  - label: Missing items
+    rule: Within 15 working days (jours ouvrables) of receiving the notice.
+    sources: [sp-register]
+good_to_know:
+  - text: On average the Siret number arrives in 15 days and the affiliation notice in 4 to 10 weeks. You need the Siret to issue invoices.
+    sources: [urssaf-create]
+  - text: Working without being registered in the RNE is an offence punishable by a fine of EUR 7,500.
+    sources: [sp-register]
+open_questions: []
+sources:
+  - {id: sp-register, title: "Formalités d'immatriculation d'une micro-entreprise", publisher: Service Public Entreprendre, url: "https://entreprendre.service-public.gouv.fr/vosdroits/F36746", language: fr, accessed: "2026-12-29", page_updated: "2026-03-18"}
+  - {id: sp-thresholds, title: Régime fiscal de la micro-entreprise, publisher: Service Public Entreprendre, url: "https://entreprendre.service-public.gouv.fr/vosdroits/F23267", language: fr, accessed: "2026-12-29", page_updated: "2026-05-13"}
+  - {id: urssaf-create, title: Créer mon auto-entreprise, publisher: Urssaf, url: "https://www.autoentrepreneur.urssaf.fr/portail/accueil/creer-mon-auto-entreprise.html", language: fr, accessed: "2026-12-29"}
+verification: {status: draft, checks: []}
