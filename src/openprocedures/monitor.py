@@ -27,6 +27,9 @@ MAX_BYTES = 20_000_000
 SKIP_TAGS = {"script", "style", "noscript", "template", "svg", "nav", "header", "footer"}
 BLOCK_TAGS = {"p", "div", "li", "br", "h1", "h2", "h3", "h4", "h5", "h6", "tr", "td", "th", "dt", "dd", "section", "article", "button", "summary", "main", "ul", "ol", "table"}
 
+# A session token that some sites print in the page and change on every visit.
+TOKEN = re.compile(r"(?=.*\d)(?=.*[a-z])(?=.*[A-Z])[\w-]{16,}")
+
 
 class Unreachable(Exception):
     pass
@@ -61,7 +64,7 @@ def text_lines(html: str) -> list[str]:
     parser.feed(html)
     parser.close()
     lines = (re.sub(r"\s+", " ", line).strip() for line in "".join(parser.parts).split("\n"))
-    return list(dict.fromkeys(line for line in lines if len(line) > 2))
+    return list(dict.fromkeys(line for line in lines if len(line) > 2 and not TOKEN.fullmatch(line)))
 
 
 def _hash(value: bytes) -> str:

@@ -69,3 +69,8 @@ def test_timeout_skips_the_rest_of_that_host_only():
     assert all(isinstance(pages[url], Unreachable) for url in slow)
     assert pages[fast] == {"digest": "x"}
     assert sorted(calls) == [fast, slow[0]]
+
+
+def test_session_tokens_are_ignored():
+    html = "<p>tGzg7Xm939laDdBh13IwS71</p><p>Formulario 036</p><p>Umsatzsteuervoranmeldung</p>"
+    assert text_lines(html) == ["Formulario 036", "Umsatzsteuervoranmeldung"]
